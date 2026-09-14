@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { getAnalytics } from "../services/api";
 import TicketChart from "../components/TicketChart";
-import { Link } from "react-router-dom";
 
 function Dashboard() {
   const [analytics, setAnalytics] = useState({
@@ -28,11 +28,15 @@ function Dashboard() {
     <div style={{ padding: "30px" }}>
       <h1>AI Ticket Analytics Dashboard</h1>
 
+      {/* Navigation */}
       <div style={{ marginBottom: "20px" }}>
-  <Link to="/">Dashboard</Link>{" | "}
-  <Link to="/tickets">Tickets</Link>{" | "}
-  <Link to="/classify">Classify Ticket</Link>
-</div>
+        <Link to="/">Dashboard</Link>{" | "}
+        <Link to="/tickets">Tickets</Link>{" | "}
+        <Link to="/classify">Classify Ticket</Link>{" | "}
+        <Link to="/create">Create Ticket</Link>
+      </div>
+
+      {/* Analytics Cards */}
       <div
         style={{
           display: "flex",
@@ -46,6 +50,7 @@ function Dashboard() {
             border: "1px solid #ddd",
             padding: "20px",
             minWidth: "180px",
+            borderRadius: "10px",
           }}
         >
           <h3>Total Tickets</h3>
@@ -57,6 +62,7 @@ function Dashboard() {
             border: "1px solid #ddd",
             padding: "20px",
             minWidth: "180px",
+            borderRadius: "10px",
           }}
         >
           <h3>Open Tickets</h3>
@@ -68,6 +74,7 @@ function Dashboard() {
             border: "1px solid #ddd",
             padding: "20px",
             minWidth: "180px",
+            borderRadius: "10px",
           }}
         >
           <h3>Resolved Tickets</h3>
@@ -79,6 +86,7 @@ function Dashboard() {
             border: "1px solid #ddd",
             padding: "20px",
             minWidth: "180px",
+            borderRadius: "10px",
           }}
         >
           <h3>High Priority</h3>
@@ -86,9 +94,9 @@ function Dashboard() {
         </div>
       </div>
 
+      {/* Chart */}
       <div style={{ marginTop: "50px" }}>
         <h2>Ticket Status Distribution</h2>
-
         <TicketChart analytics={analytics} />
       </div>
     </div>
