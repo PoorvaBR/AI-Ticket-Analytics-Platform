@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
-
+from textblob import TextBlob
 from database import SessionLocal, engine
 from models import Base, Ticket as TicketModel
 
@@ -117,6 +117,30 @@ def update_ticket(ticket_id: int, status_update: StatusUpdate):
     db.close()
     return response
 
+@app.post("/classify")
+def classify_ticket(ticket: Ticket):
+
+    sentiment = TextBlob(ticket.ticket_text).sentiment.polarity
+
+    if sentiment > 0:
+        sentiment_label = "Positive"
+    elif sentiment < 0:
+        sentiment_label = "Negative"
+    else:
+        sentiment_label = "Neutral"
+
+    if "vpn" in ticket.ticket_text.lower():
+        category = "Network Issue"
+    elif "email" in ticket.ticket_text.lower():
+        category = "Email Issue"
+    else:
+        category = "General Issue"
+
+    return {
+        "category": category,
+        "sentiment": sentiment_label,
+        "sentiment_score": sentiment
+    }
 
 @app.delete("/tickets/{ticket_id}")
 def delete_ticket(ticket_id: int):
@@ -147,7 +171,7 @@ def analytics():
         TicketModel.status == "Open"
     ).count()
 
-    resolved = db.query(TicketModel).filter(
+    resolved_tickets = db.query(TicketModel).filter(
         TicketModel.status == "Resolved"
     ).count()
 
@@ -160,6 +184,6 @@ def analytics():
     return {
         "total": total,
         "open": open_tickets,
-        "resolved": resolved,
+        "resolved": resolved_tickets,
         "high_priority": high_priority
     }

@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   getTickets,
-  deleteTicket
+  deleteTicket,
+  updateTicketStatus,
 } from "../services/api";
 
 function Tickets() {
@@ -36,6 +38,22 @@ function Tickets() {
     }
   };
 
+  const handleResolve = async (id) => {
+    try {
+      await updateTicketStatus(id);
+
+      setTickets(
+        tickets.map((ticket) =>
+          ticket.id === id
+            ? { ...ticket, status: "Resolved" }
+            : ticket
+        )
+      );
+    } catch (error) {
+      console.error("Update failed:", error);
+    }
+  };
+
   const filteredTickets = tickets.filter(
     (ticket) =>
       ticket.ticket_text
@@ -53,17 +71,20 @@ function Tickets() {
     <div style={{ padding: "30px" }}>
       <h1>Tickets Dashboard</h1>
 
-      <p>
-        Total Tickets: {filteredTickets.length}
-      </p>
+      <div style={{ marginBottom: "20px" }}>
+        <Link to="/">Dashboard</Link>{" | "}
+        <Link to="/tickets">Tickets</Link>{" | "}
+        <Link to="/classify">Classify Ticket</Link>{" | "}
+        <Link to="/create">Create Ticket</Link>
+      </div>
+
+      <p>Total Tickets: {filteredTickets.length}</p>
 
       <input
         type="text"
         placeholder="Search tickets..."
         value={search}
-        onChange={(e) =>
-          setSearch(e.target.value)
-        }
+        onChange={(e) => setSearch(e.target.value)}
         style={{
           padding: "10px",
           width: "300px",
@@ -91,7 +112,7 @@ function Tickets() {
               <th>Issue</th>
               <th>Priority</th>
               <th>Status</th>
-              <th>Action</th>
+              <th>Actions</th>
             </tr>
           </thead>
 
@@ -105,9 +126,21 @@ function Tickets() {
 
                 <td>
                   <button
-                    onClick={() =>
-                      handleDelete(ticket.id)
-                    }
+                    onClick={() => handleResolve(ticket.id)}
+                    style={{
+                      background: "green",
+                      color: "white",
+                      border: "none",
+                      padding: "5px 10px",
+                      cursor: "pointer",
+                      marginRight: "10px",
+                    }}
+                  >
+                    Resolve
+                  </button>
+
+                  <button
+                    onClick={() => handleDelete(ticket.id)}
                     style={{
                       background: "red",
                       color: "white",

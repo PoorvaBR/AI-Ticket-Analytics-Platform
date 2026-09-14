@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { getAnalytics } from "../services/api";
 import TicketChart from "../components/TicketChart";
+import { Link } from "react-router-dom";
 
 function Dashboard() {
   const [analytics, setAnalytics] = useState({
@@ -27,6 +28,11 @@ function Dashboard() {
     <div style={{ padding: "30px" }}>
       <h1>AI Ticket Analytics Dashboard</h1>
 
+      <div style={{ marginBottom: "20px" }}>
+  <Link to="/">Dashboard</Link>{" | "}
+  <Link to="/tickets">Tickets</Link>{" | "}
+  <Link to="/classify">Classify Ticket</Link>
+</div>
       <div
         style={{
           display: "flex",
